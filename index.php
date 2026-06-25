@@ -421,102 +421,211 @@ if ($yc !== null) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>midocean katalog</title>
+<script>document.documentElement.className=(function(){try{return localStorage.getItem('viewMode')||'view-list';}catch(e){return'view-list';}})();</script>
 <style>
   :root {
-    --bg:#f4f5f7; --card:#fff; --line:#e5e7eb; --ink:#1f2937;
-    --muted:#6b7280; --brand:#0a7d3c; --brand-light:#e7f6ec;
+    --bg:         #04101d;
+    --bg2:        #071a2e;
+    --card:       rgba(13,33,56,.72);
+    --card-solid: #0b1e33;
+    --card2:      #102a48;
+    --line:       rgba(70,130,180,.22);
+    --line-2:     #1a3555;
+    --ink:        #e2f3ff;
+    --muted:      #6ea7c9;
+    --brand:      #00d8ef;
+    --brand-dk:   #0099b0;
+    --brand-glow: rgba(0,216,239,.16);
+    --brand-deep: #002d3d;
+    --th-bg:      #071525;
+    --grad:       linear-gradient(120deg,#00e5ff 0%,#2b6cff 100%);
+    --grad-soft:  linear-gradient(120deg,rgba(0,229,255,.16),rgba(43,108,255,.16));
+    --shadow:     0 18px 50px rgba(0,0,0,.5);
   }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+         background:var(--bg); color:var(--ink); min-height:100vh; overflow-x:hidden; position:relative; }
 
-  header { background:var(--card); border-bottom:1px solid var(--line); padding:16px 24px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
-  header h1 { margin:0; font-size:20px; font-weight:700; white-space:nowrap; }
+  /* ── Animated background ───────────────────────────────────────── */
+  .bg-aurora { position:fixed; inset:-25vmax; z-index:-2; pointer-events:none; filter:blur(90px); opacity:.5; }
+  .bg-aurora::before, .bg-aurora::after { content:""; position:absolute; width:62vmax; height:62vmax; border-radius:50%; will-change:transform; }
+  .bg-aurora::before { background:radial-gradient(circle,#00e5ff,transparent 60%); top:-12vmax; left:-8vmax; animation:drift1 24s ease-in-out infinite; }
+  .bg-aurora::after  { background:radial-gradient(circle,#2b6cff,transparent 60%); bottom:-16vmax; right:-10vmax; animation:drift2 28s ease-in-out infinite; }
+  .bg-grid { position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:linear-gradient(rgba(70,130,180,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(70,130,180,.06) 1px,transparent 1px);
+    background-size:46px 46px; -webkit-mask-image:radial-gradient(ellipse at 50% -10%,#000 35%,transparent 80%); mask-image:radial-gradient(ellipse at 50% -10%,#000 35%,transparent 80%); }
+
+  @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(13vmax,9vmax) scale(1.18);} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-11vmax,-7vmax) scale(1.12);} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:none;} }
+  @keyframes popIn  { 0%{opacity:0;transform:translateY(22px) scale(.96);} 100%{opacity:1;transform:none;} }
+  @keyframes overlayIn { from{opacity:0;} to{opacity:1;} }
+  @keyframes shimmer { 0%{background-position:200% center;} 100%{background-position:-200% center;} }
+  @keyframes glowPulse { 0%,100%{box-shadow:0 0 0 rgba(0,216,239,0);} 50%{box-shadow:0 0 22px var(--brand-glow);} }
+  @keyframes sweep { 0%{transform:translateX(-130%);} 60%,100%{transform:translateX(130%);} }
+
+  .reveal { animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both; animation-delay:calc(var(--i,0) * 42ms); }
+
+  /* ── Header ────────────────────────────────────────────────────── */
+  header { position:sticky; top:0; z-index:30; padding:13px 28px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+    background:rgba(4,14,27,.72); backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid var(--line); }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--grad); opacity:.7; }
+  .brand-mark { display:flex; align-items:center; gap:11px; }
+  .brand-logo { width:34px; height:34px; border-radius:10px; background:var(--grad); display:grid; place-items:center;
+    font-weight:900; color:#04101d; font-size:17px; box-shadow:0 0 18px var(--brand-glow); animation:glowPulse 4s ease-in-out infinite; }
+  header h1 { margin:0; font-size:19px; font-weight:800; white-space:nowrap; letter-spacing:-.3px;
+    background:linear-gradient(90deg,#00e5ff,#7fd5ff,#2b6cff,#00e5ff); background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:shimmer 7s linear infinite; }
   .url-form { display:flex; flex:1; min-width:240px; gap:6px; }
-  .url-form input { flex:1; padding:7px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; outline:none; min-width:0; }
-  .url-form input:focus { border-color:var(--brand); }
-  .url-form button { padding:7px 14px; background:var(--brand); color:#fff; border:none; border-radius:8px; font-size:14px; cursor:pointer; white-space:nowrap; }
-  .url-form button:hover { opacity:.88; }
-  .url-error { margin:0; padding:6px 12px; background:#fde8e8; color:#b91c1c; border-radius:8px; font-size:13px; width:100%; }
+  .url-form input { flex:1; padding:9px 14px; border:1px solid var(--line); border-radius:10px; font-size:14px; outline:none; min-width:0; background:rgba(9,24,40,.8); color:var(--ink); transition:border-color .16s,box-shadow .16s; }
+  .url-form input::placeholder { color:var(--muted); }
+  .url-form input:focus { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-glow); }
+  .url-form button { position:relative; overflow:hidden; padding:9px 20px; background:var(--grad); color:#04101d; border:none; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; letter-spacing:.02em; transition:transform .12s,box-shadow .16s; }
+  .url-form button:hover { transform:translateY(-1px); box-shadow:0 6px 20px var(--brand-glow); }
+  .url-form button:active { transform:translateY(0); }
+  .url-form button::after { content:""; position:absolute; top:0; bottom:0; width:40%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent); transform:translateX(-130%); }
+  .url-form button:hover::after { animation:sweep .8s ease; }
+  .url-error { margin:0; padding:7px 14px; background:rgba(185,28,28,.2); color:#f87171; border:1px solid rgba(185,28,28,.35); border-radius:10px; font-size:13px; width:100%; animation:fadeUp .4s both; }
 
-  .wrap { max-width:1100px; margin:24px auto; padding:0 20px; }
+  .wrap { max-width:1120px; margin:30px auto; padding:0 24px; animation:fadeUp .5s both; }
 
-  /* Breadcrumb */
-  .breadcrumb { display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:20px; flex-wrap:wrap; }
-  .breadcrumb a { color:var(--brand); text-decoration:none; font-weight:500; }
-  .breadcrumb a:hover { text-decoration:underline; }
+  /* ── Breadcrumb ────────────────────────────────────────────────── */
+  .breadcrumb { display:flex; align-items:center; gap:7px; font-size:13px; margin-bottom:22px; flex-wrap:wrap; }
+  .breadcrumb a { color:var(--brand); text-decoration:none; font-weight:500; transition:color .14s; }
+  .breadcrumb a:hover { color:#fff; }
   .breadcrumb .sep { color:var(--muted); }
   .breadcrumb .current { color:var(--ink); font-weight:600; }
 
-  /* Section label */
-  .section-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; }
+  /* ── Section label ─────────────────────────────────────────────── */
+  .section-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin:0 0 14px; }
 
-  /* Active text-query chip */
-  .qfilter { display:inline-flex; align-items:center; gap:8px; padding:4px 10px; border-radius:999px;
-             background:var(--brand-light); color:var(--brand); font-size:13px; font-weight:600; }
-  .qfilter a { color:inherit; text-decoration:none; font-weight:700; opacity:.7; }
+  /* ── Active text-query chip ────────────────────────────────────── */
+  .qfilter { display:inline-flex; align-items:center; gap:8px; padding:5px 13px; border-radius:999px; background:var(--brand-deep); color:var(--brand); font-size:13px; font-weight:600; border:1px solid rgba(0,216,239,.28); }
+  .qfilter a { color:inherit; text-decoration:none; font-weight:700; opacity:.65; transition:opacity .14s; }
   .qfilter a:hover { opacity:1; }
 
-  /* Category grid */
-  .cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
-  .cat-card { background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:16px 14px; text-decoration:none; color:var(--ink); transition:border-color .14s,box-shadow .14s; display:block; }
-  .cat-card:hover { border-color:var(--brand); box-shadow:0 2px 10px rgba(10,125,60,.1); }
-  .cat-card .name { font-weight:600; font-size:14px; line-height:1.3; }
-  .cat-card .count { font-size:12px; color:var(--muted); margin-top:5px; }
+  /* ── Category grid ─────────────────────────────────────────────── */
+  .cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(178px,1fr)); gap:13px; }
+  .cat-card { position:relative; overflow:hidden; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:19px 17px; text-decoration:none; color:var(--ink); transition:border-color .18s,box-shadow .18s,transform .18s; display:block; backdrop-filter:blur(6px); }
+  .cat-card::before { content:""; position:absolute; inset:0; background:var(--grad-soft); opacity:0; transition:opacity .18s; }
+  .cat-card:hover { border-color:var(--brand); box-shadow:0 12px 30px rgba(0,0,0,.4),0 0 26px var(--brand-glow); transform:translateY(-4px); }
+  .cat-card:hover::before { opacity:1; }
+  .cat-card .name { position:relative; font-weight:600; font-size:14px; line-height:1.35; }
+  .cat-card .count { position:relative; font-size:12px; color:var(--muted); margin-top:6px; }
 
-  /* Tag search */
-  .tag-search { width:100%; max-width:300px; padding:7px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; margin-bottom:10px; outline:none; background:var(--card); }
-  .tag-search:focus { border-color:var(--brand); }
+  /* ── Tag search ────────────────────────────────────────────────── */
+  .tag-search { width:100%; max-width:300px; padding:8px 13px; border:1px solid var(--line); border-radius:10px; font-size:14px; margin-bottom:10px; outline:none; background:var(--card); color:var(--ink); transition:border-color .16s,box-shadow .16s; }
+  .tag-search::placeholder { color:var(--muted); }
+  .tag-search:focus { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-glow); }
 
-  /* Tag cloud */
+  /* ── Tag cloud ─────────────────────────────────────────────────── */
   .tag-cloud { display:flex; flex-wrap:wrap; gap:8px; }
   .tag-chip { cursor:pointer; }
   .tag-chip input[type=checkbox] { display:none; }
-  .tag-chip span {
-    display:inline-flex; align-items:center; gap:5px;
-    padding:5px 13px; border-radius:999px; font-size:13px;
-    border:1.5px solid var(--line); background:var(--card); color:var(--ink);
-    transition:border-color .12s, background .12s, color .12s;
-    user-select:none; white-space:nowrap;
-  }
-  .tag-chip:hover span { border-color:var(--brand); color:var(--brand); }
-  .tag-chip input[type=checkbox]:checked ~ span { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .tag-chip span { display:inline-flex; align-items:center; gap:5px; padding:6px 15px; border-radius:999px; font-size:13px; border:1px solid var(--line); background:var(--card); color:var(--ink); transition:border-color .14s,background .14s,color .14s,transform .12s; user-select:none; white-space:nowrap; }
+  .tag-chip:hover span { border-color:var(--brand); color:var(--brand); transform:translateY(-1px); }
+  .tag-chip input[type=checkbox]:checked ~ span { background:var(--grad); border-color:transparent; color:#04101d; font-weight:700; box-shadow:0 4px 14px var(--brand-glow); }
   .tag-chip.tag-hidden { display:none; }
-  .tag-chip span small { opacity:.65; font-size:11px; }
+  .tag-chip span small { opacity:.55; font-size:11px; }
 
-  /* Additional facet groups */
-  .facet-groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-top:28px; }
-  .facet-group { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  /* ── Additional facet groups ───────────────────────────────────── */
+  .facet-groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; margin-top:30px; }
+  .facet-group { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; backdrop-filter:blur(6px); }
 
-  /* Divider */
+  /* ── Divider ───────────────────────────────────────────────────── */
   .divider { border:none; border-top:1px solid var(--line); margin:28px 0; }
 
-  /* Products table */
-  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  th, td { padding:11px 13px; text-align:left; border-bottom:1px solid var(--line); vertical-align:middle; }
-  th { background:#fafafa; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  /* ── View toggle ───────────────────────────────────────────────── */
+  .view-toggle { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); }
+  .view-toggle button { background:transparent; color:var(--muted); border:none; padding:8px 14px; cursor:pointer; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:6px; transition:color .14s,background .14s; }
+  .view-toggle button + button { border-left:1px solid var(--line); }
+  .view-toggle button:hover { color:var(--brand); }
+  .view-toggle button.active { background:var(--grad); color:#04101d; }
+
+  /* ── Products: list + grid view switching ──────────────────────── */
+  html.view-list .products-grid { display:none; }
+  html.view-grid .products-list { display:none; }
+
+  /* ── Products table (list) ─────────────────────────────────────── */
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; backdrop-filter:blur(6px); }
+  th, td { padding:12px 14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { background:var(--th-bg); font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:700; }
   tr:last-child td { border-bottom:0; }
-  tr:hover td { background:#fafcfb; }
-  img.thumb { width:52px; height:52px; object-fit:contain; border-radius:8px; background:#fff; border:1px solid var(--line); }
+  tbody tr { transition:background .14s; }
+  tbody tr.prod-row { cursor:pointer; }
+  tbody tr:hover td { background:var(--card2); }
+  img.thumb { width:54px; height:54px; object-fit:contain; border-radius:8px; background:#081a2e; border:1px solid var(--line); }
   .naziv { font-weight:600; }
-  .opis  { color:var(--muted); font-size:13px; margin-top:2px; }
+  .opis  { color:var(--muted); font-size:13px; margin-top:3px; }
   .sifra { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--muted); }
-  .cijena { font-weight:600; white-space:nowrap; }
-  .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; white-space:nowrap; }
-  .ima   { background:#e7f6ec; color:var(--brand); }
-  .nema  { background:#fde8e8; color:#b91c1c; }
-  .upit  { background:#eef2ff; color:#3730a3; }
+  .cijena { font-weight:700; white-space:nowrap; color:var(--brand); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; white-space:nowrap; font-weight:600; }
+  .ima   { background:rgba(0,216,239,.14); color:var(--brand); border:1px solid rgba(0,216,239,.3); }
+  .nema  { background:rgba(185,28,28,.2);  color:#f87171;      border:1px solid rgba(185,28,28,.35); }
+  .upit  { background:rgba(99,102,241,.18);color:#a5b4fc;      border:1px solid rgba(99,102,241,.35); }
   a.btn  { color:var(--brand); text-decoration:none; font-weight:600; font-size:14px; white-space:nowrap; }
-  a.btn:hover { text-decoration:underline; }
+  a.btn:hover { color:#fff; }
 
-  .greska { background:#fde8e8; color:#b91c1c; padding:14px 16px; border-radius:10px; }
-  .hint   { color:var(--muted); font-size:14px; padding:32px 0; text-align:center; }
+  /* ── Products grid (blocks) ────────────────────────────────────── */
+  .products-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(196px,1fr)); gap:15px; }
+  .prod-card { position:relative; overflow:hidden; display:flex; flex-direction:column; gap:9px; cursor:pointer;
+    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:15px; backdrop-filter:blur(6px);
+    transition:border-color .18s,box-shadow .18s,transform .18s; }
+  .prod-card::before { content:""; position:absolute; inset:0; background:var(--grad-soft); opacity:0; transition:opacity .18s; }
+  .prod-card:hover { border-color:var(--brand); box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 26px var(--brand-glow); transform:translateY(-4px); }
+  .prod-card:hover::before { opacity:1; }
+  .prod-card > * { position:relative; }
+  .prod-card .pc-img { width:100%; aspect-ratio:1/1; object-fit:contain; background:#081a2e; border:1px solid var(--line); border-radius:12px; }
+  .prod-card .pc-img-empty { width:100%; aspect-ratio:1/1; background:#081a2e; border:1px solid var(--line); border-radius:12px; }
+  .prod-card .pc-title { font-weight:600; font-size:14px; line-height:1.3; }
+  .prod-card .pc-code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:var(--muted); }
+  .prod-card .pc-price { font-weight:800; color:var(--brand); font-size:15px; margin-top:auto; }
 
-  footer { text-align:center; color:var(--muted); font-size:13px; padding:24px; }
+  /* ── Product detail modal ──────────────────────────────────────── */
+  .modal-overlay { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:22px;
+    background:rgba(2,9,18,.72); backdrop-filter:blur(5px); }
+  .modal-overlay.open { display:flex; animation:overlayIn .2s ease; }
+  .modal { position:relative; width:100%; max-width:460px; max-height:90vh; overflow:auto; padding:26px;
+    background:linear-gradient(180deg,var(--card-solid),#081627); border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow),0 0 50px var(--brand-glow); animation:popIn .28s cubic-bezier(.2,.8,.3,1.05); }
+  .modal-close { position:absolute; top:13px; right:15px; width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.06);
+    border:1px solid var(--line); color:var(--muted); font-size:18px; line-height:1; cursor:pointer; transition:color .14s,background .14s; }
+  .modal-close:hover { color:var(--brand); background:rgba(0,216,239,.12); }
+  #m-img-wrap { margin-bottom:18px; }
+  #m-img-wrap img { width:100%; max-height:250px; object-fit:contain; background:#081a2e; border:1px solid var(--line); border-radius:14px; }
+  .modal h2 { margin:0 0 5px; font-size:19px; color:var(--ink); padding-right:30px; }
+  .modal .m-code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .modal .m-price { font-size:22px; font-weight:800; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:16px; }
+  .modal .m-rows { list-style:none; padding:0; margin:0 0 16px; }
+  .modal .m-rows li { display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .modal .m-rows li:last-child { border-bottom:0; }
+  .modal .m-rows li b { color:var(--muted); font-weight:500; }
+  .modal .m-desc { font-size:14px; color:var(--ink); line-height:1.55; margin:0 0 20px; opacity:.82; }
+  .modal .m-link { position:relative; overflow:hidden; display:block; text-align:center; background:var(--grad); color:#04101d; font-weight:700; padding:12px; border-radius:12px; text-decoration:none; transition:transform .12s,box-shadow .16s; }
+  .modal .m-link:hover { transform:translateY(-1px); box-shadow:0 8px 22px var(--brand-glow); }
+  .modal .m-link::after { content:""; position:absolute; top:0; bottom:0; width:40%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent); transform:translateX(-130%); }
+  .modal .m-link:hover::after { animation:sweep .8s ease; }
+
+  .greska { background:rgba(185,28,28,.2); color:#f87171; padding:14px 18px; border-radius:14px; border:1px solid rgba(185,28,28,.35); }
+  .hint   { color:var(--muted); font-size:14px; padding:40px 0; text-align:center; }
+
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:30px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+  }
 </style>
 </head>
 <body>
+<div class="bg-aurora"></div>
+<div class="bg-grid"></div>
 <header>
-  <h1>midocean katalog</h1>
+  <div class="brand-mark">
+    <div class="brand-logo">m</div>
+    <h1>midocean katalog</h1>
+  </div>
   <form class="url-form" method="get" action="">
     <input type="url" name="url" placeholder="Zalijepi midocean.com link…"
            value="<?= h($_GET['url'] ?? '') ?>" autocomplete="off" spellcheck="false">
@@ -559,66 +668,89 @@ if ($yc !== null) {
   <?php // Hub page (e.g. youroffice) — links to child yourChoice collections. ?>
   <p class="section-title">yourChoice kolekcije</p>
   <div class="cat-grid">
-    <?php foreach ($yc_data['links'] as $childSlug => $childLabel): ?>
-    <a class="cat-card" href="?<?= h(http_build_query(['yc' => $childSlug])) ?>">
+    <?php $gi = 0; foreach ($yc_data['links'] as $childSlug => $childLabel): ?>
+    <a class="cat-card reveal" style="--i:<?= $gi++ ?>" href="?<?= h(http_build_query(['yc' => $childSlug])) ?>">
       <div class="name"><?= h($childLabel) ?></div>
     </a>
     <?php endforeach; ?>
   </div>
 
   <?php else:
-      $yc_products = $yc_data['products'] ?? []; ?>
-  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;flex-wrap:wrap;">
-    <p class="section-title" style="margin:0;" id="tableCount"><?= count($yc_products) ?> proizvoda</p>
-    <?php if ($yc_products): ?>
+      $yc_products = $yc_data['products'] ?? [];
+      // Normalize once so list, grid and modal all share the same values.
+      $items = [];
+      foreach ($yc_products as $p) {
+          $code   = (string)($p['ProductCode'] ?? '');
+          $markup = (float)($p['Markup'] ?? 0);
+          $unit   = isset($p['Price']) ? (float)$p['Price'] * (1 + $markup) : null;
+          $moq    = $p['MOQuantity'] ?? null;
+          $disp   = $p['DispatchDays'] ?? null;
+          $isBest = !empty($p['BestSellerHighlight']);
+          $isNew  = !empty($p['NewHighlight']);
+          $items[] = [
+              'code'   => $code,
+              'naziv'  => (string)($p['ProductTitle'] ?? $code),
+              'img'    => (string)($p['Image'] ?? ''),
+              'url'    => PROIZVOD_URL . strtolower($code) . '-zid1mto_' . $code,
+              'cijena' => $unit !== null ? number_format($unit, 0, ',', '.') . ' Ft' : 'Na upit',
+              'moq'    => $moq  !== null ? number_format((int)$moq, 0, ',', '.') . ' kom' : '—',
+              'disp'   => $disp !== null ? $disp . ' dana' : '—',
+              'flag'   => $isBest ? '★ Najprodavaniji' : ($isNew ? '● Novo' : ''),
+          ];
+      }
+      // JSON payload for the detail modal (escaped for an HTML attribute).
+      $mkmodal = fn(array $it) => h(json_encode([
+          'img' => $it['img'], 'title' => $it['naziv'], 'code' => $it['code'], 'price' => $it['cijena'],
+          'rows' => [['Min. količina', $it['moq']], ['Isporuka', $it['disp']]],
+          'desc' => $it['flag'], 'url' => $it['url'],
+      ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+  ?>
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap;">
+    <p class="section-title" style="margin:0;" id="tableCount"><?= count($items) ?> proizvoda</p>
+    <?php if ($items): ?>
     <input type="search" id="tableSearch" placeholder="Filtriraj po nazivu, šifri…" autocomplete="off"
-           style="padding:7px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;outline:none;background:var(--card);min-width:220px;">
+           style="padding:8px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none;background:var(--card);color:var(--ink);min-width:220px;">
+    <div class="view-toggle" style="margin-left:auto;" role="group" aria-label="Prikaz">
+      <button type="button" data-view="view-list">☰ Lista</button>
+      <button type="button" data-view="view-grid">▦ Blokovi</button>
+    </div>
     <?php endif; ?>
   </div>
 
-  <?php if ($yc_products): ?>
+  <?php if ($items): ?>
+  <div class="products-list">
   <table>
     <thead>
-      <tr>
-        <th>Slika</th>
-        <th>Proizvod</th>
-        <th>Šifra</th>
-        <th>Cijena/kom</th>
-        <th>Min. količina</th>
-        <th>Isporuka</th>
-        <th></th>
-      </tr>
+      <tr><th>Slika</th><th>Proizvod</th><th>Šifra</th><th>Cijena/kom</th><th>Min. količina</th><th>Isporuka</th></tr>
     </thead>
     <tbody>
-    <?php foreach ($yc_products as $p):
-        $code   = (string)($p['ProductCode'] ?? '');
-        $naziv  = h($p['ProductTitle'] ?? $code);
-        $img    = h($p['Image'] ?? '');
-        // Anonymous list price = net price × (1 + markup), as the real site renders it.
-        $markup = (float)($p['Markup'] ?? 0);
-        $unit   = isset($p['Price']) ? (float)$p['Price'] * (1 + $markup) : null;
-        $moq    = $p['MOQuantity'] ?? null;
-        $disp   = $p['DispatchDays'] ?? null;
-        $isBest = !empty($p['BestSellerHighlight']);
-        $isNew  = !empty($p['NewHighlight']);
-        // PDP link uses the …-zid1mto_<CODE> suffix midocean resolves products by.
-        $url    = h(PROIZVOD_URL . strtolower($code) . '-zid1mto_' . $code);
-    ?>
-    <tr>
-      <td><?php if ($img): ?><img class="thumb" src="<?= $img ?>" alt="<?= $naziv ?>" loading="lazy"><?php endif; ?></td>
+    <?php $gi = 0; foreach ($items as $it): ?>
+    <tr class="prod-row reveal" style="--i:<?= $gi++ ?>" data-product="<?= $mkmodal($it) ?>">
+      <td><?php if ($it['img']): ?><img class="thumb" src="<?= h($it['img']) ?>" alt="<?= h($it['naziv']) ?>" loading="lazy"><?php endif; ?></td>
       <td>
-        <div class="naziv"><?= $naziv ?></div>
-        <?php if ($isBest): ?><div class="opis">★ Najprodavaniji</div><?php elseif ($isNew): ?><div class="opis">● Novo</div><?php endif; ?>
+        <div class="naziv"><?= h($it['naziv']) ?></div>
+        <?php if ($it['flag']): ?><div class="opis"><?= h($it['flag']) ?></div><?php endif; ?>
       </td>
-      <td class="sifra"><?= h($code) ?></td>
-      <td class="cijena"><?= $unit !== null ? number_format($unit, 0, ',', '.') . ' Ft' : 'Na upit' ?></td>
-      <td><?= $moq !== null ? number_format((int)$moq, 0, ',', '.') . ' kom' : '—' ?></td>
-      <td><?= $disp !== null ? h($disp) . ' dana' : '—' ?></td>
-      <td><a class="btn" href="<?= $url ?>" target="_blank" rel="noopener">Otvori →</a></td>
+      <td class="sifra"><?= h($it['code']) ?></td>
+      <td class="cijena"><?= h($it['cijena']) ?></td>
+      <td><?= h($it['moq']) ?></td>
+      <td><?= h($it['disp']) ?></td>
     </tr>
     <?php endforeach; ?>
     </tbody>
   </table>
+  </div>
+  <div class="products-grid">
+    <?php $gi = 0; foreach ($items as $it): ?>
+    <div class="prod-card reveal" style="--i:<?= $gi++ ?>" data-product="<?= $mkmodal($it) ?>">
+      <?php if ($it['img']): ?><img class="pc-img" src="<?= h($it['img']) ?>" alt="<?= h($it['naziv']) ?>" loading="lazy"><?php else: ?><div class="pc-img-empty"></div><?php endif; ?>
+      <div class="pc-title"><?= h($it['naziv']) ?></div>
+      <div class="pc-code"><?= h($it['code']) ?></div>
+      <?php if ($it['flag']): ?><div class="opis"><?= h($it['flag']) ?></div><?php endif; ?>
+      <div class="pc-price"><?= h($it['cijena']) ?></div>
+    </div>
+    <?php endforeach; ?>
+  </div>
   <?php else: ?>
   <p class="hint">Ova yourChoice stranica trenutno nema proizvoda.</p>
   <?php endif; ?>
@@ -629,8 +761,8 @@ if ($yc !== null) {
 <?php // ── Step 1: lvl0 grid ─────────────────────────────────────────────────── ?>
 <p class="section-title">Odaberi kategoriju</p>
 <div class="cat-grid">
-  <?php foreach ($kategorije_lvl0 as $naziv => $broj): ?>
-  <a class="cat-card" href="?<?= h(http_build_query(['c0' => $naziv])) ?>">
+  <?php $gi = 0; foreach ($kategorije_lvl0 as $naziv => $broj): ?>
+  <a class="cat-card reveal" style="--i:<?= $gi++ ?>" href="?<?= h(http_build_query(['c0' => $naziv])) ?>">
     <div class="name"><?= h($naziv) ?></div>
     <div class="count"><?= number_format($broj, 0, ',', '.') ?> proizvoda</div>
   </a>
@@ -641,8 +773,8 @@ if ($yc !== null) {
 <?php // ── Step 2: lvl1 grid ─────────────────────────────────────────────────── ?>
 <p class="section-title">Odaberi potkategoriju</p>
 <div class="cat-grid">
-  <?php foreach ($kategorije_lvl1 as $naziv => $broj): ?>
-  <a class="cat-card" href="?<?= h(http_build_query(['c0' => $c0, 'c1' => $naziv])) ?>">
+  <?php $gi = 0; foreach ($kategorije_lvl1 as $naziv => $broj): ?>
+  <a class="cat-card reveal" style="--i:<?= $gi++ ?>" href="?<?= h(http_build_query(['c0' => $c0, 'c1' => $naziv])) ?>">
     <div class="name"><?= h(kratko_ime($naziv)) ?></div>
     <div class="count"><?= number_format($broj, 0, ',', '.') ?> proizvoda</div>
   </a>
@@ -679,67 +811,84 @@ if ($yc !== null) {
   <?php else: ?>
 
   <hr class="divider">
-  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;flex-wrap:wrap;">
-    <p class="section-title" style="margin:0;" id="tableCount"><?= count($proizvodi) ?> proizvoda</p>
+  <?php
+    // Normalize once so list, grid and modal all share the same values.
+    $items = [];
+    foreach ($proizvodi as $t) {
+        $zaliha = $t['Stock'] ?? null;
+        if ($zaliha === null)      { $stockTxt = 'Po narudžbi'; $stockCls = 'upit'; }
+        elseif ($zaliha > 0)       { $stockTxt = number_format($zaliha, 0, ',', '.') . ' kom'; $stockCls = 'ima'; }
+        else                       { $stockTxt = 'Rasprodano'; $stockCls = 'nema'; }
+        $items[] = [
+            'naziv'    => (string)($t['ProductName'] ?? $t['ShortDescription'] ?? $t['Name'] ?? '—'),
+            'opis'     => ($t['ProductName'] ?? null) ? (string)($t['ShortDescription'] ?? '') : '',
+            'code'     => (string)($t['Name'] ?? $t['SKU'] ?? ''),
+            'mat'      => implode(', ', (array)($t['MainMaterial'] ?? [])),
+            'img'      => (string)($t['ImageURL'] ?? ''),
+            'url'      => PROIZVOD_URL . ($t['PDPPath'] ?? ''),
+            'cijena'   => cijena($t['SalePrice']['HUF'] ?? null),
+            'stockTxt' => $stockTxt,
+            'stockCls' => $stockCls,
+        ];
+    }
+    $mkmodal = fn(array $it) => h(json_encode([
+        'img' => $it['img'], 'title' => $it['naziv'], 'code' => $it['code'], 'price' => $it['cijena'],
+        'rows' => [['Materijal', $it['mat'] ?: '—'], ['Zaliha', $it['stockTxt']]],
+        'desc' => $it['opis'], 'url' => $it['url'],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+  ?>
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap;">
+    <p class="section-title" style="margin:0;" id="tableCount"><?= count($items) ?> proizvoda</p>
     <?php if ($q !== ''):
         $bez_q = $_GET; unset($bez_q['q']); ?>
     <span class="qfilter">filtrirano: „<?= h($q) ?>"
       <a href="?<?= h(http_build_query($bez_q)) ?>" title="Prikaži cijelu kategoriju">✕</a>
     </span>
     <?php endif; ?>
-    <?php if ($proizvodi): ?>
+    <?php if ($items): ?>
     <input type="search" id="tableSearch" placeholder="Filtriraj po opisu, šifri…" autocomplete="off"
-           style="padding:7px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;outline:none;background:var(--card);min-width:220px;">
+           style="padding:8px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none;background:var(--card);color:var(--ink);min-width:220px;">
+    <div class="view-toggle" style="margin-left:auto;" role="group" aria-label="Prikaz">
+      <button type="button" data-view="view-list">☰ Lista</button>
+      <button type="button" data-view="view-grid">▦ Blokovi</button>
+    </div>
     <?php endif; ?>
   </div>
 
-  <?php if ($proizvodi): ?>
+  <?php if ($items): ?>
+  <div class="products-list">
   <table>
     <thead>
-      <tr>
-        <th>Slika</th>
-        <th>Proizvod</th>
-        <th>Šifra</th>
-        <th>Materijal</th>
-        <th>Cijena</th>
-        <th>Zaliha</th>
-        <th></th>
-      </tr>
+      <tr><th>Slika</th><th>Proizvod</th><th>Šifra</th><th>Materijal</th><th>Cijena</th><th>Zaliha</th></tr>
     </thead>
     <tbody>
-    <?php foreach ($proizvodi as $t):
-        $naziv  = h($t['ProductName'] ?? $t['ShortDescription'] ?? $t['Name'] ?? '—');
-        $opis   = ($t['ProductName'] ?? null) ? h($t['ShortDescription'] ?? '') : '';
-        $sifra  = h($t['Name'] ?? $t['SKU'] ?? '');
-        $mat_v  = h(implode(', ', (array)($t['MainMaterial'] ?? [])));
-        $img    = h($t['ImageURL'] ?? '');
-        $url    = h(PROIZVOD_URL . ($t['PDPPath'] ?? ''));
-        $huf    = $t['SalePrice']['HUF'] ?? null;
-        $zaliha = $t['Stock'] ?? null;
-    ?>
-    <tr>
-      <td><?php if ($img): ?><img class="thumb" src="<?= $img ?>" alt="<?= $naziv ?>" loading="lazy"><?php endif; ?></td>
+    <?php $gi = 0; foreach ($items as $it): ?>
+    <tr class="prod-row reveal" style="--i:<?= $gi++ ?>" data-product="<?= $mkmodal($it) ?>">
+      <td><?php if ($it['img']): ?><img class="thumb" src="<?= h($it['img']) ?>" alt="<?= h($it['naziv']) ?>" loading="lazy"><?php endif; ?></td>
       <td>
-        <div class="naziv"><?= $naziv ?></div>
-        <?php if ($opis): ?><div class="opis"><?= $opis ?></div><?php endif; ?>
+        <div class="naziv"><?= h($it['naziv']) ?></div>
+        <?php if ($it['opis']): ?><div class="opis"><?= h($it['opis']) ?></div><?php endif; ?>
       </td>
-      <td class="sifra"><?= $sifra ?></td>
-      <td><?= $mat_v ?: '—' ?></td>
-      <td class="cijena"><?= cijena($huf) ?></td>
-      <td>
-        <?php if ($zaliha === null): ?>
-          <span class="badge upit">Po narudžbi</span>
-        <?php elseif ($zaliha > 0): ?>
-          <span class="badge ima"><?= number_format($zaliha, 0, ',', '.') ?> kom</span>
-        <?php else: ?>
-          <span class="badge nema">Rasprodano</span>
-        <?php endif; ?>
-      </td>
-      <td><a class="btn" href="<?= $url ?>" target="_blank" rel="noopener">Otvori →</a></td>
+      <td class="sifra"><?= h($it['code']) ?></td>
+      <td><?= h($it['mat']) ?: '—' ?></td>
+      <td class="cijena"><?= h($it['cijena']) ?></td>
+      <td><span class="badge <?= h($it['stockCls']) ?>"><?= h($it['stockTxt']) ?></span></td>
     </tr>
     <?php endforeach; ?>
     </tbody>
   </table>
+  </div>
+  <div class="products-grid">
+    <?php $gi = 0; foreach ($items as $it): ?>
+    <div class="prod-card reveal" style="--i:<?= $gi++ ?>" data-product="<?= $mkmodal($it) ?>">
+      <?php if ($it['img']): ?><img class="pc-img" src="<?= h($it['img']) ?>" alt="<?= h($it['naziv']) ?>" loading="lazy"><?php else: ?><div class="pc-img-empty"></div><?php endif; ?>
+      <div class="pc-title"><?= h($it['naziv']) ?></div>
+      <div class="pc-code"><?= h($it['code']) ?></div>
+      <div class="pc-price"><?= h($it['cijena']) ?></div>
+      <div><span class="badge <?= h($it['stockCls']) ?>"><?= h($it['stockTxt']) ?></span></div>
+    </div>
+    <?php endforeach; ?>
+  </div>
   <?php else: ?>
   <p class="hint">Nema proizvoda za odabrane filtre.</p>
   <?php endif; ?>
@@ -784,9 +933,23 @@ if ($yc !== null) {
 </div>
 <footer>Izvor: midocean.com · dohvaćeno <?= date('d.m.Y. H:i') ?> h</footer>
 
+<?php // ── Product detail modal (filled client-side from data-product) ───────────── ?>
+<div class="modal-overlay" id="modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <button class="modal-close" type="button" aria-label="Zatvori">✕</button>
+    <div id="m-img-wrap"></div>
+    <h2 id="m-title"></h2>
+    <div class="m-code" id="m-code"></div>
+    <div class="m-price" id="m-price"></div>
+    <ul class="m-rows" id="m-rows"></ul>
+    <p class="m-desc" id="m-desc"></p>
+    <a class="m-link" id="m-link" target="_blank" rel="noopener">Otvori na midocean.com →</a>
+  </div>
+</div>
+
 <script>
 (function () {
-  // Tag cloud search
+  // ── Tag cloud search ─────────────────────────────────────────────
   document.querySelectorAll('.tag-search').forEach(function (input) {
     var cloud = document.getElementById(input.dataset.cloud);
     if (!cloud) return;
@@ -798,22 +961,78 @@ if ($yc !== null) {
     });
   });
 
-  // Product table search
+  // ── Product search (filters both list rows and grid cards) ───────
   var tableSearch = document.getElementById('tableSearch');
   var tableCount  = document.getElementById('tableCount');
   if (tableSearch) {
+    var searchEls = [].slice.call(document.querySelectorAll('.prod-row, .prod-card'));
     tableSearch.addEventListener('input', function () {
-      var q    = this.value.toLowerCase().trim();
-      var rows = document.querySelectorAll('table tbody tr');
-      var vis  = 0;
-      rows.forEach(function (row) {
-        var match = !q || row.textContent.toLowerCase().includes(q);
-        row.style.display = match ? '' : 'none';
-        if (match) vis++;
+      var q = this.value.toLowerCase().trim();
+      var vis = 0;
+      searchEls.forEach(function (el) {
+        var match = !q || el.textContent.toLowerCase().includes(q);
+        el.style.display = match ? '' : 'none';
+        if (match && el.classList.contains('prod-row')) vis++;
       });
       if (tableCount) tableCount.textContent = vis + ' proizvoda';
     });
   }
+
+  // ── View toggle (list ↔ grid), remembered in localStorage ────────
+  function setView(v) {
+    document.documentElement.className = v;
+    try { localStorage.setItem('viewMode', v); } catch (e) {}
+    document.querySelectorAll('.view-toggle button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.view === v);
+    });
+  }
+  document.querySelectorAll('.view-toggle button').forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.dataset.view); });
+  });
+  setView(document.documentElement.className || 'view-list');
+
+  // ── Product detail modal ─────────────────────────────────────────
+  var overlay = document.getElementById('modal');
+  function openModal(d) {
+    var wrap = overlay.querySelector('#m-img-wrap');
+    wrap.innerHTML = '';
+    if (d.img) { var im = document.createElement('img'); im.src = d.img; im.alt = d.title || ''; wrap.appendChild(im); }
+    overlay.querySelector('#m-title').textContent = d.title || '';
+    overlay.querySelector('#m-code').textContent  = d.code  || '';
+    overlay.querySelector('#m-price').textContent = d.price || '';
+    var rowsEl = overlay.querySelector('#m-rows');
+    rowsEl.innerHTML = '';
+    (d.rows || []).forEach(function (r) {
+      if (r[1] == null || r[1] === '') return;
+      var li = document.createElement('li');
+      var b = document.createElement('b'); b.textContent = r[0];
+      var s = document.createElement('span'); s.textContent = r[1];
+      li.appendChild(b); li.appendChild(s);
+      rowsEl.appendChild(li);
+    });
+    var desc = overlay.querySelector('#m-desc');
+    desc.textContent = d.desc || '';
+    desc.style.display = d.desc ? '' : 'none';
+    var link = overlay.querySelector('#m-link');
+    if (d.url) { link.href = d.url; link.style.display = ''; } else { link.style.display = 'none'; }
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-product]');
+    if (t && !e.target.closest('a,input,label,button')) {
+      try { openModal(JSON.parse(t.getAttribute('data-product'))); } catch (err) {}
+      return;
+    }
+    if (e.target === overlay || e.target.closest('.modal-close')) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
 }());
 </script>
 </body>
