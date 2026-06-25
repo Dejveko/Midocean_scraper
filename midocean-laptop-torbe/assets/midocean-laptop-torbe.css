@@ -1,0 +1,58 @@
+/* Midocean laptop torbe – prikaz tablice (preuzeto iz originalnog scrapera). */
+.mlt-wrap {
+	--mlt-card:#fff; --mlt-line:#e5e7eb; --mlt-ink:#1f2937;
+	--mlt-muted:#6b7280; --mlt-brand:#0a7d3c;
+	max-width:1040px; margin:24px auto; padding:0 16px;
+	font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif; color:var(--mlt-ink);
+}
+.mlt-header { margin-bottom:16px; }
+.mlt-header h2 { margin:0; font-size:22px; }
+.mlt-header p { margin:6px 0 0; color:var(--mlt-muted); font-size:14px; }
+
+.mlt-table {
+	width:100%; border-collapse:collapse; background:var(--mlt-card);
+	border:1px solid var(--mlt-line); border-radius:12px; overflow:hidden;
+}
+.mlt-table th, .mlt-table td {
+	padding:12px 14px; text-align:left; border-bottom:1px solid var(--mlt-line); vertical-align:middle;
+}
+.mlt-table th {
+	background:#fafafa; font-size:12px; text-transform:uppercase;
+	letter-spacing:.04em; color:var(--mlt-muted);
+}
+.mlt-table tr:last-child td { border-bottom:0; }
+.mlt-table tr:hover td { background:#fafcfb; }
+
+.mlt-table img {
+	width:56px; height:56px; object-fit:contain; border-radius:8px;
+	background:#fff; border:1px solid var(--mlt-line);
+}
+.mlt-naziv { font-weight:600; }
+.mlt-opis { color:var(--mlt-muted); font-size:13px; }
+.mlt-sifra { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--mlt-muted); }
+.mlt-cijena { font-weight:600; white-space:nowrap; }
+
+.mlt-badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; white-space:nowrap; }
+.mlt-ima  { background:#e7f6ec; color:var(--mlt-brand); }
+.mlt-nema { background:#fde8e8; color:#b91c1c; }
+.mlt-upit { background:#eef2ff; color:#3730a3; }
+
+.mlt-btn { color:var(--mlt-brand); text-decoration:none; font-weight:600; font-size:14px; white-space:nowrap; }
+.mlt-btn:hover { text-decoration:underline; }
+
+.mlt-greska { background:#fde8e8; color:#b91c1c; padding:14px; border-radius:10px; }
+.mlt-footer { text-align:center; color:var(--mlt-muted); font-size:13px; padding:20px 0; }
+
+/* Detaljni prikaz jednog proizvoda. */
+.mlt-detail {
+	display:flex; gap:28px; flex-wrap:wrap; background:var(--mlt-card);
+	border:1px solid var(--mlt-line); border-radius:12px; padding:24px;
+}
+.mlt-detail__media { flex:0 0 280px; max-width:280px; }
+.mlt-detail__media img {
+	width:100%; height:auto; object-fit:contain; border-radius:10px;
+	background:#fff; border:1px solid var(--mlt-line);
+}
+.mlt-detail__info { flex:1 1 300px; }
+.mlt-detail__title { margin:0 0 8px; font-size:24px; }
+.mlt-detail__price { font-size:20px; margin:12px 0; }

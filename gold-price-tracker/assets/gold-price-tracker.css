@@ -1,0 +1,374 @@
+.gptracker-widget {
+	--gp-gold: #c9a227;
+	max-width: 760px;
+	margin: 1.5em 0;
+	padding: 20px 22px;
+	border: 1px solid rgba( 0, 0, 0, 0.08 );
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba( 0, 0, 0, 0.06 );
+	font-family: inherit;
+}
+
+.gptracker-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: space-between;
+	align-items: flex-start;
+}
+
+.gptracker-title {
+	margin: 0;
+	font-size: 1.05rem;
+	line-height: 1.2;
+}
+
+.gptracker-updated {
+	display: block;
+	margin-top: 2px;
+	font-size: 0.72rem;
+	color: #888;
+}
+
+.gptracker-quote {
+	text-align: right;
+	line-height: 1.2;
+}
+
+.gptracker-price {
+	display: block;
+	font-size: 1.7rem;
+	font-weight: 700;
+	color: #1a1a1a;
+}
+
+.gptracker-change {
+	font-size: 0.82rem;
+	font-weight: 600;
+}
+
+.gptracker-change.is-up { color: #1a8a4a; }
+.gptracker-change.is-down { color: #c0392b; }
+
+.gptracker-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin: 14px 0 10px;
+	flex-wrap: wrap;
+}
+
+.gptracker-side {
+	display: flex;
+	align-items: center;
+	gap: 0;
+	flex-wrap: wrap;
+}
+
+.gptracker-ranges,
+.gptracker-units,
+.gptracker-currencies {
+	display: flex;
+	gap: 5px;
+	flex-wrap: wrap;
+}
+
+/* shared pill button styles */
+.gptracker-range-btn,
+.gptracker-unit-btn,
+.gptracker-cur-btn {
+	cursor: pointer;
+	border: 1px solid rgba( 0, 0, 0, 0.12 );
+	background: #f7f7f5;
+	color: #444;
+	font-size: 0.78rem;
+	font-weight: 600;
+	padding: 4px 11px;
+	border-radius: 999px;
+	line-height: 1.4;
+	transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.gptracker-range-btn:hover,
+.gptracker-unit-btn:hover,
+.gptracker-cur-btn:hover {
+	border-color: var( --gp-gold );
+}
+
+.gptracker-range-btn.is-active {
+	background: var( --gp-gold );
+	border-color: var( --gp-gold );
+	color: #fff;
+}
+
+.gptracker-unit-btn.is-active,
+.gptracker-cur-btn.is-active {
+	background: #2c3e50;
+	border-color: #2c3e50;
+	color: #fff;
+}
+
+/* small dividers between button groups */
+.gptracker-units,
+.gptracker-currencies {
+	padding-left: 10px;
+	margin-left: 10px;
+	border-left: 1px solid rgba( 0, 0, 0, 0.1 );
+}
+
+.gptracker-canvas-wrap {
+	position: relative;
+	width: 100%;
+}
+
+.gptracker-widget.is-loading {
+	opacity: 0.6;
+}
+
+/* Brief flash when live poll detects a price change */
+@keyframes gptracker-flash {
+	0%   { opacity: 1; }
+	30%  { opacity: 0.3; }
+	100% { opacity: 1; }
+}
+
+.gptracker-price--flash {
+	animation: gptracker-flash 0.6s ease-out;
+}
+
+.gptracker-error {
+	margin: 8px 0 0;
+	color: #c0392b;
+	font-size: 0.85rem;
+}
+
+/* ---- Footer + sources toggle ---------------------------- */
+
+.gptracker-footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	margin-top: 12px;
+}
+
+.gptracker-sources-toggle {
+	cursor: pointer;
+	background: none;
+	border: 1px solid rgba( 0, 0, 0, 0.12 );
+	color: #888;
+	font-size: 0.72rem;
+	font-weight: 600;
+	padding: 3px 10px;
+	border-radius: 999px;
+	transition: color 0.15s, border-color 0.15s;
+}
+
+.gptracker-sources-toggle:hover,
+.gptracker-sources-toggle.is-open {
+	color: var( --gp-gold );
+	border-color: var( --gp-gold );
+}
+
+/* ---- Sources panel -------------------------------------- */
+
+.gptracker-sources-panel {
+	margin-top: 14px;
+	padding: 16px 18px;
+	background: #f8f8f6;
+	border: 1px solid rgba( 0, 0, 0, 0.07 );
+	border-radius: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.gptracker-source {
+	font-size: 0.82rem;
+	color: #444;
+	line-height: 1.6;
+}
+
+.gptracker-source__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 6px;
+	font-size: 0.85rem;
+}
+
+.gptracker-source__badge {
+	font-size: 0.6rem;
+	font-weight: 700;
+	letter-spacing: 0.6px;
+	padding: 2px 7px;
+	border-radius: 999px;
+	text-transform: uppercase;
+}
+
+.gptracker-source__badge--live  { background: rgba( 46, 204, 113, 0.15 ); color: #1a8a4a; }
+.gptracker-source__badge--hist  { background: rgba( 52, 152, 219, 0.15 ); color: #1a6ea0; }
+.gptracker-source__badge--conv  { background: rgba( 155, 89, 182, 0.15 ); color: #7d3fa0; }
+.gptracker-source__badge--pred  { background: rgba( 224, 123, 57, 0.15 ); color: #c0651f; }
+
+/* ---- Prediction bar + toggle switch --------------------- */
+
+.gptracker-predict-bar {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 4px 0 12px;
+	flex-wrap: wrap;
+}
+
+.gptracker-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	cursor: pointer;
+	user-select: none;
+}
+
+.gptracker-switch input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.gptracker-switch__track {
+	position: relative;
+	width: 40px;
+	height: 22px;
+	border-radius: 999px;
+	background: #cfcfca;
+	transition: background 0.2s;
+	flex: none;
+}
+
+.gptracker-switch__thumb {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba( 0, 0, 0, 0.25 );
+	transition: transform 0.2s;
+}
+
+.gptracker-switch input:checked + .gptracker-switch__track {
+	background: #e07b39;
+}
+
+.gptracker-switch input:checked + .gptracker-switch__track .gptracker-switch__thumb {
+	transform: translateX( 18px );
+}
+
+.gptracker-switch__label {
+	font-size: 0.84rem;
+	font-weight: 600;
+	color: #444;
+}
+
+.gptracker-accuracy {
+	font-size: 0.8rem;
+	color: #666;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba( 224, 123, 57, 0.1 );
+}
+
+.gptracker-accuracy strong { color: #c0651f; }
+
+/* ---- Forecast panel ------------------------------------- */
+
+.gptracker-forecast-panel {
+	margin-top: 14px;
+	padding: 14px 16px;
+	background: #fffaf5;
+	border: 1px solid rgba( 224, 123, 57, 0.25 );
+	border-radius: 8px;
+}
+
+.gptracker-fc-summary {
+	margin: 0 0 10px;
+	font-size: 0.9rem;
+	color: #333;
+	line-height: 1.5;
+}
+
+.gptracker-fc-range { color: #888; font-weight: 400; }
+
+.gptracker-trend { font-weight: 700; }
+.gptracker-trend.is-up   { color: #1a8a4a; }
+.gptracker-trend.is-down { color: #c0392b; }
+
+.gptracker-news__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	font-size: 0.8rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: #777;
+	margin-bottom: 6px;
+}
+
+.gptracker-news__sentiment {
+	font-size: 0.72rem;
+	font-weight: 600;
+	text-transform: none;
+	letter-spacing: 0;
+	padding: 2px 8px;
+	border-radius: 999px;
+}
+
+.gptracker-news__sentiment.tone-pos { background: rgba( 46, 204, 113, 0.15 ); color: #1a8a4a; }
+.gptracker-news__sentiment.tone-neg { background: rgba( 192, 57, 43, 0.13 );  color: #c0392b; }
+.gptracker-news__sentiment.tone-neu { background: rgba( 0, 0, 0, 0.06 );      color: #666; }
+
+.gptracker-news__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.gptracker-news-item {
+	font-size: 0.85rem;
+	line-height: 1.45;
+	padding: 5px 0 5px 12px;
+	border-left: 3px solid #ccc;
+	margin-bottom: 4px;
+}
+
+.gptracker-news-item.tone-pos { border-left-color: #2ecc71; }
+.gptracker-news-item.tone-neg { border-left-color: #c0392b; }
+.gptracker-news-item.tone-neu { border-left-color: #bbb; }
+
+.gptracker-news-item a {
+	color: #2c3e50;
+	text-decoration: none;
+}
+
+.gptracker-news-item a:hover { text-decoration: underline; }
+
+.gptracker-fc-disclaimer {
+	margin: 12px 0 0;
+	font-size: 0.74rem;
+	color: #9a7b5a;
+	line-height: 1.5;
+}
+
+.gptracker-sources-panel p { margin: 4px 0; }
+.gptracker-sources-panel ul { margin: 4px 0 4px 18px; }
+.gptracker-sources-panel code {
+	background: rgba( 0, 0, 0, 0.06 );
+	padding: 1px 5px;
+	border-radius: 3px;
+	font-size: 0.78rem;
+}
